@@ -1,0 +1,267 @@
+html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All-in-One Free PDF Editor</title>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; }
+    .app-shell { max-width: 100%; margin: 0 auto; background: #f1f5f9; display: flex; flex-direction: column; height: 100vh; }
+    .app-header { background: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; }
+    .brand-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #0f172a; }
+    .brand-icon { background: #ef4444; color: #fff; width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
+    .upload-pill { background: #fee2e2; color: #dc2626; border: none; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .icon-toolbar { background: #ffffff; display: flex; overflow-x: auto; border-bottom: 1px solid #e2e8f0; padding: 4px 6px; gap: 4px; }
+    .tool-item { flex: 0 0 auto; min-width: 68px; padding: 8px 6px; background: transparent; border: none; border-bottom: 3px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #475569; font-size: 11px; font-weight: 600; }
+    .tool-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .tool-item.active { background: #fef2f2; color: #dc2626; border-bottom: 3px solid #ef4444; }
+    .sub-toolbar { background: #ffffff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .sub-toolbar input[type="text"] { flex: 1; min-width: 140px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .color-dot { width: 28px; height: 28px; border: none; border-radius: 50%; cursor: pointer; padding: 0; background: none; }
+    .size-box { width: 48px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-weight: bold; }
+    .workspace { flex: 1; background: #e2e8f0; padding: 16px; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .empty-state { text-align: center; background: #fff; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); max-width: 320px; }
+    .big-upload-btn { background: #ef4444; color: #fff; border: none; padding: 14px 26px; border-radius: 8px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer; }
+    #pdfCanvas { background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.15); max-width: 100%; touch-action: none; display: none; }
+    .page-pill { background: rgba(15, 23, 42, 0.8); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 12px; margin-top: 10px; display: none; align-items: center; gap: 12px; }
+    .page-pill button { background: none; border: none; color: #fff; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .bottom-bar { background: #ffffff; padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 12px; }
+    .btn-secondary-bottom { flex: 1; padding: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 700; color: #1e293b; cursor: pointer; font-size: 14px; }
+    .btn-done-bottom { flex: 1; padding: 12px; background: #ef4444; border: none; border-radius: 8px; font-weight: 700; color: #ffffff; cursor: pointer; font-size: 15px; }
+    .btn-done-bottom:disabled { background: #fca5a5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;">
+<input type="file" id="mergeFileInput" accept=".pdf,application/pdf" style="display:none;">
+
+<div class="app-shell">
+  <div class="app-header">
+    <div class="brand-logo"><div class="brand-icon">+</div><span>PDF<span style="font-weight:400;">Editor</span></span></div>
+    <button type="button" class="upload-pill" onclick="document.getElementById('pdfFileInput').click()">+ Open PDF</button>
+  </div>
+
+  <div class="icon-toolbar">
+    <button type="button" class="tool-item" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span>Undo</span></button>
+    <button type="button" class="tool-item" id="redoBtn"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg><span>Redo</span></button>
+    <button type="button" class="tool-item active" id="modeAddText"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Add text</span></button>
+    <button type="button" class="tool-item" id="modeEditText"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Edit text</span></button>
+    <button type="button" class="tool-item" id="modeSign"><svg viewBox="0 0 24 24"><path d="M3 17c3.333-3.333 5-6 5-8 0-3-1-3-2-3s-2 1-2 3c0 3 4 6 8 6 2 0 3-1 4-2 1 1 2 2 5 2"/></svg><span>Sign</span></button>
+    <button type="button" class="tool-item" id="modeHighlight"><svg viewBox="0 0 24 24"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span>Highlight</span></button>
+    <button type="button" class="tool-item" id="rotateBtn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>Rotate</span></button>
+  </div>
+
+  <div class="sub-toolbar">
+    <input type="text" id="textInput" placeholder="यहाँ नया टेक्स्ट लिखें..." value="Edited Text">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:12px; color:#64748b;">Color</span>
+      <input type="color" id="colorPicker" class="color-dot" value="#000000">
+      <span style="font-size:12px; color:#64748b;">TT</span>
+      <input type="number" id="fontSize" class="size-box" value="16" min="8" max="72">
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="empty-state" id="emptyState">
+      <div style="font-size:40px;">📄</div>
+      <h3 style="margin:8px 0; color:#0f172a;">PDF एडिट करने के लिए चुनें</h3>
+      <p style="font-size:13px; color:#64748b; margin:0;">टेक्स्ट बदलें, नया टेक्स्ट जोड़ें, साइन करें या हाइलाइट करें</p>
+      <button type="button" class="big-upload-btn" onclick="document.getElementById('pdfFileInput').click()">Select PDF File</button>
+    </div>
+    <canvas id="pdfCanvas"></canvas>
+    <div class="page-pill" id="pageNav">
+      <button type="button" id="prevPage">◀</button><span id="pageInfo">Page 1 / 1</span><button type="button" id="nextPage">▶</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button type="button" class="btn-secondary-bottom" onclick="document.getElementById('mergeFileInput').click()">+ Merge PDF</button>
+    <button type="button" class="btn-done-bottom" id="downloadBtn" disabled>Done ✓</button>
+  </div>
+</div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+  let pdfBytes = null, pdfDocJS = null, currentPage = 1, totalPages = 0;
+  let currentMode = 'addText', annotations = {}, redoStack = {}, isDrawing = false, startX, startY;
+  const canvas = document.getElementById('pdfCanvas'), ctx = canvas.getContext('2d');
+
+  function setMode(mode, btnId) {
+    currentMode = mode;
+    document.querySelectorAll('.tool-item').forEach(b => b.classList.remove('active'));
+    document.getElementById(btnId).classList.add('active');
+    if (mode === 'highlight') document.getElementById('colorPicker').value = '#fde047';
+    if (mode === 'addText' || mode === 'editText') document.getElementById('colorPicker').value = '#000000';
+  }
+  document.getElementById('modeAddText').onclick = () => setMode('addText', 'modeAddText');
+  document.getElementById('modeEditText').onclick = () => setMode('editText', 'modeEditText');
+  document.getElementById('modeSign').onclick = () => setMode('sign', 'modeSign');
+  document.getElementById('modeHighlight').onclick = () => setMode('highlight', 'modeHighlight');
+
+  document.getElementById('pdfFileInput').addEventListener('change', async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    pdfBytes = await file.arrayBuffer();
+    annotations = {}; redoStack = {};
+    document.getElementById('emptyState').style.display = 'none';
+    canvas.style.display = 'block';
+    document.getElementById('pageNav').style.display = 'flex';
+    document.getElementById('downloadBtn').disabled = false;
+    await loadPDF();
+    this.value = '';
+  });
+
+  document.getElementById('mergeFileInput').addEventListener('change', async function(e) {
+    const file = e.target.files[0];
+    if (!file || !pdfBytes) { alert("पहले मुख्य PDF अपलोड करें!"); return; }
+    const mergeBytes = await file.arrayBuffer();
+    const pdf1 = await PDFLib.PDFDocument.load(pdfBytes);
+    const pdf2 = await PDFLib.PDFDocument.load(mergeBytes);
+    const copiedPages = await pdf1.copyPages(pdf2, pdf2.getPageIndices());
+    copiedPages.forEach((page) => pdf1.addPage(page));
+    pdfBytes = await pdf1.save();
+    await loadPDF();
+    alert("PDF सफलतापूर्वक मर्ज हो गई!");
+    this.value = '';
+  });
+
+  async function loadPDF() {
+    pdfDocJS = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+    totalPages = pdfDocJS.numPages;
+    currentPage = 1;
+    renderPage(currentPage);
+  }
+
+Use code with caution.
+async function renderPage(num) {
+const page = await pdfDocJS.getPage(num);
+const viewport = page.getViewport({ scale: 1.5 });
+canvas.height = viewport.height; canvas.width = viewport.width;
+await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+if (annotations[num]) {
+annotations[num].forEach(item => {
+if (item.type === 'editText') {
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(item.x - 4, item.y - item.size, item.boxW + 8, item.size + 8);
+ctx.font = 'bold ' + item.size + 'px Arial';
+ctx.fillStyle = item.color;
+ctx.fillText(item.text, item.x, item.y);
+} else if (item.type === 'addText') {
+ctx.font = item.size + 'px Arial';
+ctx.fillStyle = item.color;
+ctx.fillText(item.text, item.x, item.y);
+} else if (item.type === 'highlight') {
+ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+ctx.fillRect(item.x, item.y, item.w, item.h);
+} else if (item.type === 'sign') {
+ctx.strokeStyle = item.color; ctx.lineWidth = 2.5; ctx.beginPath();
+item.points.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+ctx.stroke();
+}
+});
+}
+document.getElementById('pageInfo').innerText = 'Page ' + currentPage + ' / ' + totalPages;
+}
+function getCoords(e) {
+const rect = canvas.getBoundingClientRect();
+const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
+}
+function handleStart(e) {
+if (!pdfBytes) return;
+const pos = getCoords(e);
+if (!annotations[currentPage]) annotations[currentPage] = new Array();
+redoStack[currentPage] = new Array();
+const text = document.getElementById('textInput').value;
+const color = document.getElementById('colorPicker').value;
+const size = parseInt(document.getElementById('fontSize').value) || 16;
+if (currentMode === 'addText') {
+if (!text) return;
+annotations[currentPage].push({ type: 'addText', text: text, x: pos.x, y: pos.y, color: color, size: size });
+renderPage(currentPage);
+} else if (currentMode === 'editText') {
+if (!text) return;
+ctx.font = 'bold ' + size + 'px Arial';
+annotations[currentPage].push({ type: 'editText', text: text, x: pos.x, y: pos.y, color: color, size: size, boxW: ctx.measureText(text).width });
+renderPage(currentPage);
+} else if (currentMode === 'highlight') {
+isDrawing = true; startX = pos.x; startY = pos.y;
+} else if (currentMode === 'sign') {
+isDrawing = true;
+annotations[currentPage].push({ type: 'sign', color: color, points: [pos] });
+}
+}
+function handleMove(e) {
+if (!isDrawing) return;
+const pos = getCoords(e);
+if (currentMode === 'sign') {
+annotations[currentPage][annotations[currentPage].length - 1].points.push(pos);
+renderPage(currentPage);
+}
+}
+function handleEnd(e) {
+if (!isDrawing) return;
+isDrawing = false;
+const rect = canvas.getBoundingClientRect();
+const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+const pos = { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
+if (currentMode === 'highlight') {
+annotations[currentPage].push({ type: 'highlight', x: Math.min(startX, pos.x), y: Math.min(startY, pos.y), w: Math.abs(pos.x - startX), h: Math.abs(pos.y - startY) });
+renderPage(currentPage);
+}
+}
+canvas.addEventListener('mousedown', handleStart); canvas.addEventListener('mousemove', handleMove); canvas.addEventListener('mouseup', handleEnd);
+canvas.addEventListener('touchstart', handleStart); canvas.addEventListener('touchmove', handleMove); canvas.addEventListener('touchend', handleEnd);
+document.getElementById('undoBtn').onclick = () => {
+if (annotations[currentPage]?.length > 0) {
+if (!redoStack[currentPage]) redoStack[currentPage] = new Array();
+redoStack[currentPage].push(annotations[currentPage].pop()); renderPage(currentPage);
+}
+};
+document.getElementById('redoBtn').onclick = () => {
+if (redoStack[currentPage]?.length > 0) { annotations[currentPage].push(redoStack[currentPage].pop()); renderPage(currentPage); }
+};
+document.getElementById('rotateBtn').onclick = async () => {
+if (!pdfBytes) return;
+const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes);
+const page = pdfDoc.getPage(currentPage - 1);
+page.setRotation(PDFLib.degrees(page.getRotation().angle + 90));
+pdfBytes = await pdfDoc.save(); await loadPDF();
+};
+document.getElementById('prevPage').onclick = () => { if (currentPage > 1) renderPage(--currentPage); };
+document.getElementById('nextPage').onclick = () => { if (currentPage < totalPages) renderPage(++currentPage); };
+document.getElementById('downloadBtn').onclick = async () => {
+const btn = document.getElementById('downloadBtn'); btn.innerText = "Saving...";
+const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes); const pages = pdfDoc.getPages();
+for (let p = 1; p <= totalPages; p++) {
+if (annotations[p]?.length > 0) {
+const page = pages[p - 1]; const { width, height } = page.getSize();
+const scaleX = width / canvas.width, scaleY = height / canvas.height;
+for (let item of annotations[p]) {
+const hex = (item.color || '#000000').replace('#', '');
+const rgbColor = PDFLib.rgb(parseInt(hex.slice(0,2),16)/255, parseInt(hex.slice(2,4),16)/255, parseInt(hex.slice(4,6),16)/255);
+if (item.type === 'editText') {
+page.drawRectangle({ x: (item.x - 4) * scaleX, y: height - ((item.y + 8) * scaleY), width: (item.boxW + 8) * scaleX, height: (item.size + 8) * scaleY, color: PDFLib.rgb(1, 1, 1) });
+page.drawText(item.text, { x: item.x * scaleX, y: height - (item.y * scaleY), size: item.size * scaleX, color: rgbColor });
+} else if (item.type === 'addText') {
+page.drawText(item.text, { x: item.x * scaleX, y: height - (item.y * scaleY), size: item.size * scaleX, color: rgbColor });
+} else if (item.type === 'highlight') {
+page.drawRectangle({ x: item.x * scaleX, y: height - ((item.y + item.h) * scaleY), width: item.w * scaleX, height: item.h * scaleY, color: PDFLib.rgb(0.99, 0.88, 0.28), opacity: 0.45 });
+} else if (item.type === 'sign') {
+for (let i = 0; i < item.points.length - 1; i++) {
+page.drawLine({ start: { x: item.points[i].x * scaleX, y: height - (item.points[i].y * scaleY) }, end: { x: item.points[i+1].x * scaleX, y: height - (item.points[i+1].y * scaleY) }, thickness: 2.5, color: rgbColor });
+}
+}
+}
+}
+}
+const link = document.createElement('a');
+link.href = URL.createObjectURL(new Blob([await pdfDoc.save()], { type: 'application/pdf' }));
+link.download = 'edited-pdf.pdf'; link.click(); btn.innerText = 'Done ✓';
+};
