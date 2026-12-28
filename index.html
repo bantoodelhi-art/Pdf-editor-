@@ -3,467 +3,432 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>All-in-One Free PDF Editor</title>
+  <title>Free Local PDF Editor</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
-    .app-shell { max-width: 100%; margin: 0 auto; background: #f1f5f9; display: flex; flex-direction: column; height: 100vh; }
-    .app-header { background: #ffffff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; gap: 8px; }
-    .brand-logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; }
-    .brand-icon { background: #ef4444; color: #fff; width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
-    .upload-pill { background: #fee2e2; color: #dc2626; border: none; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .pages-pill { background: #e2e8f0; color: #0f172a; border: none; padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .pages-pill:disabled { opacity: 0.5; cursor: not-allowed; }
-    .icon-toolbar { background: #ffffff; display: flex; overflow-x: auto; border-bottom: 1px solid #e2e8f0; padding: 4px 6px; gap: 4px; }
-    .tool-item { flex: 0 0 auto; min-width: 72px; padding: 8px 6px; background: transparent; border: none; border-bottom: 3px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #475569; font-size: 11px; font-weight: 600; }
-    .tool-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .tool-item.active { background: #fef2f2; color: #dc2626; border-bottom: 3px solid #ef4444; }
-    .sub-toolbar { background: #ffffff; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
-    .sub-toolbar input[type="text"] { flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    .color-dot { width: 28px; height: 28px; border: none; border-radius: 50%; cursor: pointer; padding: 0; background: none; }
-    .size-box { width: 56px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-weight: bold; }
-    .mini-btn { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .mini-btn.primary { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .mini-btn.danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; display: none; }
-    .workspace { flex: 1; background: #e2e8f0; padding: 16px; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; position: relative; }
-    .empty-state { text-align: center; background: #fff; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); max-width: 340px; margin-top: 40px; }
-    .big-upload-btn { background: #ef4444; color: #fff; border: none; padding: 14px 26px; border-radius: 8px; font-size: 15px; font-weight: bold; margin-top: 14px; cursor: pointer; }
-    .page-stage { position: relative; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.15); background: #fff; }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    .header { background: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; gap: 8px; }
+    .brand { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #ef4444; color: #fff; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; }
+    .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 7px 11px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .btn.red { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .btn.soft { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    .toolbar { background: #fff; padding: 6px 8px; display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid #e2e8f0; }
+    .tool { flex: 0 0 auto; padding: 7px 11px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tool.active { background: #fef2f2; color: #dc2626; border-color: #ef4444; }
+    .subbar { background: #fff; padding: 8px 12px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .subbar input[type="text"] { flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .subbar input[type="number"] { width: 60px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-weight: 700; }
+    .workspace { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; align-items: center; background: #e2e8f0; }
+    .empty { background: #fff; padding: 28px 20px; border-radius: 12px; text-align: center; max-width: 340px; margin-top: 30px; }
+    .stage { position: relative; display: none; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
     #pdfCanvas { display: block; max-width: 100%; height: auto; touch-action: none; }
-    .text-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-    .text-layer.interactive { pointer-events: auto; }
-    .text-span { position: absolute; transform-origin: left bottom; color: transparent; cursor: pointer; white-space: pre; user-select: none; border-radius: 2px; }
-    .text-layer.interactive .text-span:hover { background: rgba(37, 99, 235, 0.16); outline: 1px dashed #2563eb; }
-    .text-span.selected-span { background: rgba(37, 99, 235, 0.28) !important; outline: 2px solid #2563eb !important; }
-    .action-popover { position: fixed; z-index: 60; background: #0f172a; color: #fff; padding: 6px 8px; border-radius: 8px; display: none; gap: 6px; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
-    .action-popover.open { display: flex; }
-    .action-popover button { border: none; border-radius: 5px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .pop-replace { background: #2563eb; color: #fff; }
-    .pop-delete { background: #ef4444; color: #fff; }
-    .pop-cancel { background: #334155; color: #fff; }
-    .page-pill { background: rgba(15, 23, 42, 0.85); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; margin-top: 12px; display: none; align-items: center; gap: 12px; }
-    .page-pill button { background: none; border: none; color: #fff; font-weight: bold; cursor: pointer; font-size: 14px; }
-    .hint-bar { font-size: 12px; color: #475569; margin-top: 8px; text-align: center; }
-    .pages-drawer { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; justify-content: flex-end; }
-    .pages-drawer.open { display: flex; }
-    .pages-panel { width: min(360px, 92vw); background: #fff; height: 100%; display: flex; flex-direction: column; }
-    .pages-header { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-    .pages-list { flex: 1; overflow: auto; padding: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; }
-    .thumb-card { border: 2px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #f8fafc; display: flex; flex-direction: column; gap: 6px; }
-    .thumb-card.active { border-color: #ef4444; background: #fef2f2; }
-    .thumb-card canvas { width: 100%; height: auto; border-radius: 4px; background: #fff; cursor: pointer; }
-    .bottom-bar { background: #ffffff; padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 12px; }
-    .btn-secondary-bottom { flex: 1; padding: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 700; color: #1e293b; cursor: pointer; font-size: 14px; }
-    .btn-done-bottom { flex: 1; padding: 12px; background: #ef4444; border: none; border-radius: 8px; font-weight: 700; color: #ffffff; cursor: pointer; font-size: 15px; }
-    .btn-done-bottom:disabled { background: #fca5a5; cursor: not-allowed; }
+    .text-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+    .text-layer.active { pointer-events: auto; }
+    .t-span { position: absolute; transform-origin: 0% 0%; color: transparent; white-space: pre; cursor: pointer; user-select: none; }
+    .text-layer.active .t-span:hover { background: rgba(37, 99, 235, 0.2); outline: 1px dashed #2563eb; }
+    .t-span.sel { background: rgba(37, 99, 235, 0.32) !important; outline: 2px solid #2563eb !important; }
+    .popover { position: fixed; z-index: 50; background: #0f172a; color: #fff; padding: 6px; border-radius: 8px; display: none; gap: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+    .popover.open { display: flex; }
+    .popover button { border: none; border-radius: 5px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+    .nav { margin-top: 10px; display: none; gap: 12px; align-items: center; background: rgba(15,23,42,0.85); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 12px; }
+    .nav button { background: none; border: none; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .hint { font-size: 12px; color: #475569; margin-top: 8px; text-align: center; }
+    .footer { background: #fff; padding: 10px 14px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; }
+    .footer .btn { flex: 1; padding: 12px; font-size: 14px; }
   </style>
 </head>
 <body>
+<input type="file" id="pdfInput" accept=".pdf,application/pdf" style="display:none">
 
-<input type="file" id="pdfFileInput" accept=".pdf,application/pdf" style="display:none;">
-<input type="file" id="mergeFileInput" accept=".pdf,application/pdf" style="display:none;">
-
-<div class="app-shell">
-  <div class="app-header">
-    <div class="brand-logo"><div class="brand-icon">+</div><span>PDF<span style="font-weight:400;">Editor</span></span></div>
-    <div class="header-actions">
-      <button type="button" class="pages-pill" id="openPagesBtn" disabled>Pages</button>
-      <button type="button" class="upload-pill" onclick="document.getElementById('pdfFileInput').click()">+ Open PDF</button>
+<div class="app">
+  <div class="header">
+    <div class="brand"><div class="badge">+</div>PDF Editor</div>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn" id="cleanWmBtn" disabled>Clean Watermark</button>
+      <button type="button" class="btn soft" onclick="document.getElementById('pdfInput').click()">+ Open PDF</button>
     </div>
   </div>
 
-  <div class="icon-toolbar">
-    <button type="button" class="tool-item" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span>Undo</span></button>
-    <button type="button" class="tool-item" id="redoBtn"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg><span>Redo</span></button>
-    <button type="button" class="tool-item active" id="modeSelectText"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Select/Edit</span></button>
-    <button type="button" class="tool-item" id="modeAddText"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span>Add text</span></button>
-    <button type="button" class="tool-item" id="modeWhiteout"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16l8-8"/></svg><span>Whiteout</span></button>
-    <button type="button" class="tool-item" id="modeHighlight"><svg viewBox="0 0 24 24"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span>Highlight</span></button>
-    <button type="button" class="tool-item" id="rotateBtn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>Rotate</span></button>
+  <div class="toolbar">
+    <button type="button" class="tool active" id="modeSelect">Select Text</button>
+    <button type="button" class="tool" id="modeReplace">Click Replace</button>
+    <button type="button" class="tool" id="modeDelete">Click Delete</button>
+    <button type="button" class="tool" id="modeWhiteout">Whiteout Drag</button>
+    <button type="button" class="tool" id="modeAddText">Add Text</button>
+    <button type="button" class="tool" id="undoBtn">Undo</button>
+    <button type="button" class="tool" id="redoBtn">Redo</button>
   </div>
 
-  <div class="sub-toolbar">
-    <input type="text" id="textInput" placeholder="Replace ke liye naya text likhein..." value="shashiyashop.in">
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button type="button" class="mini-btn danger" id="deleteSelectedBtn">Delete</button>
-      <span style="font-size:12px; color:#64748b;">Color</span>
-      <input type="color" id="colorPicker" class="color-dot" value="#000000">
-      <span style="font-size:12px; color:#64748b;">TT</span>
-      <input type="number" id="fontSize" class="size-box" value="16" min="8" max="72">
-    </div>
+  <div class="subbar">
+    <input type="text" id="replaceInput" placeholder="Replace ke liye naya text..." value="shashiyashop.in">
+    <input type="color" id="colorInput" value="#000000">
+    <input type="number" id="sizeInput" value="16" min="8" max="72">
   </div>
 
   <div class="workspace">
-    <div class="empty-state" id="emptyState">
-      <div style="font-size:40px;">📄</div>
-      <h3 style="margin:8px 0; color:#0f172a;">PDF select karein</h3>
-      <p style="font-size:13px; color:#64748b; margin:0;">Kisi bhi text par click karke select karein, phir Replace ya Delete karein.</p>
-      <button type="button" class="big-upload-btn" onclick="document.getElementById('pdfFileInput').click()">Select PDF File</button>
+    <div class="empty" id="emptyBox">
+      <div style="font-size:36px;">📄</div>
+      <h3>PDF select karein</h3>
+      <p style="font-size:13px;color:#64748b;">Text select karke Replace/Delete karein ya Clean Watermark dabayein.</p>
+      <button type="button" class="btn red" onclick="document.getElementById('pdfInput').click()">Select PDF File</button>
     </div>
 
-    <div class="page-stage" id="pageStage">
+    <div class="stage" id="stage">
       <canvas id="pdfCanvas"></canvas>
-      <div class="text-layer interactive" id="textLayer"></div>
+      <div class="text-layer active" id="textLayer"></div>
     </div>
 
-    <div class="page-pill" id="pageNav">
-      <button type="button" id="prevPage">◀</button>
-      <span id="pageInfo">Page 1 / 1</span>
-      <button type="button" id="nextPage">▶</button>
+    <div class="nav" id="navBar">
+      <button type="button" id="prevBtn">◀</button>
+      <span id="pageLabel">Page 1 / 1</span>
+      <button type="button" id="nextBtn">▶</button>
     </div>
-    <div class="hint-bar" id="hintBar">Kisi bhi text par click karke select karein — upar/neeche se Replace ya Delete chunein.</div>
+    <div class="hint" id="hintText">Text par click karein — Replace ya Delete ka option aayega.</div>
   </div>
 
-  <div class="bottom-bar">
-    <button type="button" class="btn-secondary-bottom" id="mergeBtn">+ Merge PDF</button>
-    <button type="button" class="btn-done-bottom" id="downloadBtn" disabled>Done & Download ✓</button>
+  <div class="footer">
+    <button type="button" class="btn red" id="saveBtn" disabled>Download Edited PDF (Free)</button>
   </div>
 </div>
 
-<div class="action-popover" id="actionPopover">
-  <button type="button" class="pop-replace" id="popReplaceBtn">Replace</button>
-  <button type="button" class="pop-delete" id="popDeleteBtn">Delete</button>
-  <button type="button" class="pop-cancel" id="popCancelBtn">✕</button>
-</div>
-
-<div class="pages-drawer" id="pagesDrawer">
-  <div class="pages-panel">
-    <div class="pages-header">
-      <span>Manage Pages</span>
-      <button type="button" class="mini-btn" id="closePagesBtn">✕</button>
-    </div>
-    <div class="pages-list" id="pagesList"></div>
-  </div>
+<div class="popover" id="popover">
+  <button type="button" style="background:#2563eb" id="popReplace">Replace</button>
+  <button type="button" style="background:#ef4444" id="popDelete">Delete</button>
+  <button type="button" style="background:#334155" id="popClose">✕</button>
 </div>
 
 <script>
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  let pdfBytes = null, pdfDocJS = null, currentPage = 1, totalPages = 0;
-  let currentMode = 'selectText';
-  let annotations = {}, redoStack = {};
-  let isDrawing = false, startX = 0, startY = 0;
-  let selectedSpanBox = null, selectedSpanEl = null;
+  let pdfBytes = null, pdfDoc = null, currentPage = 1, totalPages = 0;
+  let mode = 'select';
+  let edits = {}, redoMap = {};
+  let selectedItem = null, selectedEl = null;
+  let dragging = false, startX = 0, startY = 0;
 
   const canvas = document.getElementById('pdfCanvas');
   const ctx = canvas.getContext('2d');
   const textLayer = document.getElementById('textLayer');
-  const pageStage = document.getElementById('pageStage');
-  const popover = document.getElementById('actionPopover');
-  const hintBar = document.getElementById('hintBar');
+  const popover = document.getElementById('popover');
+  const hintText = document.getElementById('hintText');
 
-  function cloneBytes(buf) { return buf.slice(0); }
+  const clone = (buf) => buf.slice(0);
 
-  function hidePopover() {
+  function closePop() {
     popover.classList.remove('open');
-    if (selectedSpanEl) selectedSpanEl.classList.remove('selected-span');
-    selectedSpanEl = null;
-    selectedSpanBox = null;
+    if (selectedEl) selectedEl.classList.remove('sel');
+    selectedEl = null;
+    selectedItem = null;
   }
 
-  function setMode(mode, btnId) {
-    currentMode = mode;
-    hidePopover();
-    document.querySelectorAll('.tool-item').forEach(b => b.classList.remove('active'));
-    document.getElementById(btnId).classList.add('active');
-    textLayer.classList.toggle('interactive', mode === 'selectText');
-    if (mode === 'selectText') hintBar.textContent = 'Kisi bhi text par click karke select karein — Replace ya Delete aayega.';
-    if (mode === 'addText') hintBar.textContent = 'Page par kahin bhi click karke naya text jodein.';
-    if (mode === 'whiteout') hintBar.textContent = 'Watermark ya kisi bhi hisse par drag karke safed box lagayein.';
-    if (mode === 'highlight') hintBar.textContent = 'Drag karke highlight lagayein.';
+  function setMode(next, id) {
+    mode = next;
+    closePop();
+    document.querySelectorAll('.tool').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const textInteractive = (mode === 'select' || mode === 'replace' || mode === 'delete');
+    textLayer.classList.toggle('active', textInteractive);
+    canvas.style.cursor = textInteractive ? 'default' : 'crosshair';
+    const hints = {
+      select: 'Text par click karein — Replace ya Delete popup aayega.',
+      replace: 'Kisi bhi text par click karke turant replace karein.',
+      delete: 'Kisi bhi text par click karke turant delete karein.',
+      whiteout: 'Watermark ya kisi bhi hisse par drag karke safed box lagayein.',
+      addText: 'Page par kahin bhi click karke naya text jodein.'
+    };
+    hintText.textContent = hints[mode] || '';
   }
 
-  document.getElementById('modeSelectText').onclick = () => setMode('selectText', 'modeSelectText');
-  document.getElementById('modeAddText').onclick = () => setMode('addText', 'modeAddText');
+  document.getElementById('modeSelect').onclick = () => setMode('select', 'modeSelect');
+  document.getElementById('modeReplace').onclick = () => setMode('replace', 'modeReplace');
+  document.getElementById('modeDelete').onclick = () => setMode('delete', 'modeDelete');
   document.getElementById('modeWhiteout').onclick = () => setMode('whiteout', 'modeWhiteout');
-  document.getElementById('modeHighlight').onclick = () => setMode('highlight', 'modeHighlight');
+  document.getElementById('modeAddText').onclick = () => setMode('addText', 'modeAddText');
 
-  document.getElementById('pdfFileInput').addEventListener('change', async function(e) {
+  document.getElementById('pdfInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     pdfBytes = await file.arrayBuffer();
-    annotations = {}; redoStack = {};
-    hidePopover();
-    document.getElementById('emptyState').style.display = 'none';
-    pageStage.style.display = 'inline-block';
-    document.getElementById('pageNav').style.display = 'flex';
-    document.getElementById('downloadBtn').disabled = false;
-    document.getElementById('openPagesBtn').disabled = false;
-    await loadPDF(1);
-    this.value = '';
-  });
-
-  document.getElementById('mergeBtn').onclick = () => {
-    if (!pdfBytes) return alert('Pehle PDF upload karein.');
-    document.getElementById('mergeFileInput').click();
-  };
-
-  document.getElementById('mergeFileInput').addEventListener('change', async function(e) {
-    const file = e.target.files[0];
-    if (!file || !pdfBytes) return;
-    const mergeBytes = await file.arrayBuffer();
-    const pdf1 = await PDFLib.PDFDocument.load(cloneBytes(pdfBytes));
-    const pdf2 = await PDFLib.PDFDocument.load(mergeBytes);
-    const copied = await pdf1.copyPages(pdf2, pdf2.getPageIndices());
-    copied.forEach(p => pdf1.addPage(p));
-    pdfBytes = (await pdf1.save()).buffer;
-    await loadPDF(1);
-    this.value = '';
-  });
-
-  async function loadPDF(pageNum = 1) {
-    pdfDocJS = await pdfjsLib.getDocument({ data: cloneBytes(pdfBytes) }).promise;
-    totalPages = pdfDocJS.numPages;
-    currentPage = Math.min(Math.max(1, pageNum), totalPages);
+    edits = {}; redoMap = {};
+    closePop();
+    document.getElementById('emptyBox').style.display = 'none';
+    document.getElementById('stage').style.display = 'inline-block';
+    document.getElementById('navBar').style.display = 'flex';
+    document.getElementById('saveBtn').disabled = false;
+    document.getElementById('cleanWmBtn').disabled = false;
+    pdfDoc = await pdfjsLib.getDocument({ data: clone(pdfBytes) }).promise;
+    totalPages = pdfDoc.numPages;
+    currentPage = 1;
     await renderPage(currentPage);
+    e.target.value = '';
+  });
+
+  function pushEdit(pageNum, item) {
+    if (!edits[pageNum]) edits[pageNum] = [];
+    redoMap[pageNum] = [];
+    edits[pageNum].push(item);
   }
 
-  function applyWhiteout(box) {
-    if (!annotations[currentPage]) annotations[currentPage] = [];
-    redoStack[currentPage] = [];
-    annotations[currentPage].push({
+  function applyDeleteToBox(box) {
+    pushEdit(currentPage, {
       type: 'whiteout',
-      x: box.left - 3,
-      y: box.top - 3,
-      w: box.width + 6,
-      h: box.height + 6
+      x: box.left - 4,
+      y: box.top - 4,
+      w: box.width + 8,
+      h: box.height + 8,
+      angle: box.angle || 0
     });
   }
 
-  document.getElementById('popDeleteBtn').onclick = () => {
-    if (!selectedSpanBox) return;
-    applyWhiteout(selectedSpanBox);
-    hidePopover();
-    renderPage(currentPage);
-  };
-
-  document.getElementById('popReplaceBtn').onclick = () => {
-    if (!selectedSpanBox) return;
-    const defaultVal = document.getElementById('textInput').value || selectedSpanBox.text;
-    const nextText = prompt('Naya text likhein:', defaultVal);
-    if (nextText === null) return;
-    applyWhiteout(selectedSpanBox);
-    if (nextText.trim() !== '') {
-      annotations[currentPage].push({
-        type: 'addText',
-        text: nextText,
-        x: selectedSpanBox.left,
-        y: selectedSpanBox.baselineY,
-        color: document.getElementById('colorPicker').value,
-        size: Math.max(8, Math.round(selectedSpanBox.fontHeight))
+  function applyReplaceToBox(box, newText) {
+    applyDeleteToBox(box);
+    if (newText && newText.trim()) {
+      pushEdit(currentPage, {
+        type: 'text',
+        text: newText,
+        x: box.left,
+        y: box.baselineY,
+        size: Math.max(8, Math.round(box.fontHeight)),
+        color: document.getElementById('colorInput').value,
+        angle: box.angle || 0
       });
     }
-    hidePopover();
+  }
+
+  document.getElementById('popDelete').onclick = () => {
+    if (!selectedItem) return;
+    applyDeleteToBox(selectedItem);
+    closePop();
     renderPage(currentPage);
   };
 
-  document.getElementById('popCancelBtn').onclick = hidePopover;
+  document.getElementById('popReplace').onclick = () => {
+    if (!selectedItem) return;
+    const preset = document.getElementById('replaceInput').value || selectedItem.str;
+    const nextText = prompt('Naya text likhein (khaali chhodne par delete):', preset);
+    if (nextText === null) return;
+    applyReplaceToBox(selectedItem, nextText);
+    closePop();
+    renderPage(currentPage);
+  };
+
+  document.getElementById('popClose').onclick = closePop;
 
   async function renderTextLayer(page, viewport) {
     textLayer.innerHTML = '';
-    const textContent = await page.getTextContent();
-    const scale = viewport.scale;
+    textLayer.style.width = `${viewport.width}px`;
+    textLayer.style.height = `${viewport.height}px`;
+    const tc = await page.getTextContent();
 
-    for (const item of textContent.items) {
+    for (const item of tc.items) {
       if (!item.str || !item.str.trim()) continue;
       const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-      const fontHeight = Math.hypot(tx[2], tx[3]) || (item.height * scale) || 12;
+      const angle = Math.atan2(tx[1], tx[0]);
+      const fontHeight = Math.hypot(tx[2], tx[3]) || 12;
+      const width = Math.max((item.width || 0) * viewport.scale, 14);
+      const height = fontHeight * 1.25;
       const left = tx[4];
       const top = tx[5] - fontHeight;
-      const width = Math.max(item.width * scale, 12);
-      const height = fontHeight * 1.2;
 
-      const span = document.createElement('div');
-      span.className = 'text-span';
+      const span = document.createElement('span');
+      span.className = 't-span';
       span.textContent = item.str;
       span.style.left = `${left}px`;
       span.style.top = `${top}px`;
       span.style.width = `${width}px`;
       span.style.height = `${height}px`;
       span.style.fontSize = `${fontHeight}px`;
+      if (Math.abs(angle) > 0.01) span.style.transform = `rotate(${angle}rad)`;
+
+      const box = { str: item.str, left, top, width, height, fontHeight, baselineY: tx[5], angle };
 
       span.addEventListener('click', (ev) => {
-        if (currentMode !== 'selectText') return;
         ev.stopPropagation();
-        if (selectedSpanEl) selectedSpanEl.classList.remove('selected-span');
-        span.classList.add('selected-span');
-        selectedSpanEl = span;
-        selectedSpanBox = { left, top, width, height, fontHeight, baselineY: tx[5], text: item.str };
-
-        const rect = span.getBoundingClientRect();
-        popover.style.left = `${Math.max(8, Math.min(window.innerWidth - 220, rect.left))}px`;
-        popover.style.top = `${Math.max(8, rect.top - 44)}px`;
-        popover.classList.add('open');
+        if (mode === 'delete') {
+          applyDeleteToBox(box);
+          renderPage(currentPage);
+        } else if (mode === 'replace') {
+          const preset = document.getElementById('replaceInput').value || item.str;
+          const nextText = prompt('Naya text likhein:', preset);
+          if (nextText === null) return;
+          applyReplaceToBox(box, nextText);
+          renderPage(currentPage);
+        } else if (mode === 'select') {
+          if (selectedEl) selectedEl.classList.remove('sel');
+          span.classList.add('sel');
+          selectedEl = span;
+          selectedItem = box;
+          const r = span.getBoundingClientRect();
+          popover.style.left = `${Math.max(8, Math.min(window.innerWidth - 210, r.left))}px`;
+          popover.style.top = `${Math.max(8, r.top - 44)}px`;
+          popover.classList.add('open');
+        }
       });
 
       textLayer.appendChild(span);
     }
   }
 
-  function drawAnnotations(num) {
-    const items = annotations[num] || [];
-    for (const item of items) {
-      if (item.type === 'whiteout') {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(item.x, item.y, item.w, item.h);
-      } else if (item.type === 'highlight') {
-        ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
-        ctx.fillRect(item.x, item.y, item.w, item.h);
-      } else if (item.type === 'addText') {
-        ctx.font = `${item.size}px sans-serif`;
-        ctx.fillStyle = item.color || '#000000';
-        ctx.fillText(item.text, item.x, item.y);
+  function drawEdits(pageNum) {
+    for (const it of (edits[pageNum] || [])) {
+      ctx.save();
+      if (it.angle) {
+        ctx.translate(it.x, it.y);
+        ctx.rotate(it.angle);
+        if (it.type === 'whiteout') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-4, -it.h * 0.85, it.w, it.h);
+        } else if (it.type === 'text') {
+          ctx.font = `${it.size}px sans-serif`;
+          ctx.fillStyle = it.color || '#000000';
+          ctx.fillText(it.text, 0, 0);
+        }
+      } else {
+        if (it.type === 'whiteout') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(it.x, it.y, it.w, it.h);
+        } else if (it.type === 'text') {
+          ctx.font = `${it.size}px sans-serif`;
+          ctx.fillStyle = it.color || '#000000';
+          ctx.fillText(it.text, it.x, it.y);
+        }
       }
+      ctx.restore();
     }
   }
 
   async function renderPage(num) {
-    const page = await pdfDocJS.getPage(num);
+    const page = await pdfDoc.getPage(num);
     const viewport = page.getViewport({ scale: 1.5 });
-    canvas.height = viewport.height;
     canvas.width = viewport.width;
-    textLayer.style.width = `${viewport.width}px`;
-    textLayer.style.height = `${viewport.height}px`;
+    canvas.height = viewport.height;
     await page.render({ canvasContext: ctx, viewport }).promise;
     await renderTextLayer(page, viewport);
-    drawAnnotations(num);
-    document.getElementById('pageInfo').textContent = `Page ${currentPage} / ${totalPages}`;
+    drawEdits(num);
+    document.getElementById('pageLabel').textContent = `Page ${currentPage} / ${totalPages}`;
   }
 
-  function getCoords(e) {
-    const rect = canvas.getBoundingClientRect();
-    const src = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
-    return {
-      x: (src.clientX - rect.left) * (canvas.width / rect.width),
-      y: (src.clientY - rect.top) * (canvas.height / rect.height)
-    };
+  function coords(e) {
+    const r = canvas.getBoundingClientRect();
+    const s = e.touches ? e.touches[0] : (e.changedTouches ? e.changedTouches[0] : e);
+    return { x: (s.clientX - r.left) * (canvas.width / r.width), y: (s.clientY - r.top) * (canvas.height / r.height) };
   }
 
-  function handleStart(e) {
+  canvas.addEventListener('mousedown', (e) => {
     if (!pdfBytes) return;
-    if (currentMode === 'selectText') { hidePopover(); return; }
-    const pos = getCoords(e);
-    if (!annotations[currentPage]) annotations[currentPage] = [];
-    redoStack[currentPage] = [];
-
-    if (currentMode === 'addText') {
-      const text = document.getElementById('textInput').value;
-      if (!text) return;
-      const color = document.getElementById('colorPicker').value;
-      const size = parseInt(document.getElementById('fontSize').value, 10) || 16;
-      annotations[currentPage].push({ type: 'addText', text, x: pos.x, y: pos.y, color, size });
+    const p = coords(e);
+    if (mode === 'addText') {
+      const txt = document.getElementById('replaceInput').value;
+      if (!txt) return;
+      pushEdit(currentPage, {
+        type: 'text', text: txt, x: p.x, y: p.y,
+        size: parseInt(document.getElementById('sizeInput').value, 10) || 16,
+        color: document.getElementById('colorInput').value, angle: 0
+      });
       renderPage(currentPage);
-    } else if (currentMode === 'whiteout' || currentMode === 'highlight') {
-      isDrawing = true;
-      startX = pos.x;
-      startY = pos.y;
+    } else if (mode === 'whiteout') {
+      dragging = true; startX = p.x; startY = p.y;
     }
-  }
+  });
 
-  function handleEnd(e) {
-    if (!isDrawing) return;
-    isDrawing = false;
-    const pos = getCoords(e);
-    const x = Math.min(startX, pos.x), y = Math.min(startY, pos.y);
-    const w = Math.abs(pos.x - startX), h = Math.abs(pos.y - startY);
+  window.addEventListener('mouseup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const p = coords(e);
+    const x = Math.min(startX, p.x), y = Math.min(startY, p.y);
+    const w = Math.abs(p.x - startX), h = Math.abs(p.y - startY);
     if (w < 4 && h < 4) return;
-    annotations[currentPage].push({ type: currentMode, x, y, w, h });
+    pushEdit(currentPage, { type: 'whiteout', x, y, w, h, angle: 0 });
     renderPage(currentPage);
-  }
+  });
 
-  canvas.addEventListener('mousedown', handleStart);
-  window.addEventListener('mouseup', handleEnd);
-  canvas.addEventListener('touchstart', handleStart, { passive: true });
-  window.addEventListener('touchend', handleEnd);
+  document.getElementById('cleanWmBtn').onclick = async () => {
+    if (!pdfDoc) return;
+    const rxList = [/licensed to ebook seller/i, /order\s*#/i, /233638e0/i];
+    let count = 0;
+    for (let p = 1; p <= totalPages; p++) {
+      const page = await pdfDoc.getPage(p);
+      const vp = page.getViewport({ scale: 1.5 });
+      const tc = await page.getTextContent();
+      for (const it of tc.items) {
+        if (!it.str || !rxList.some(r => r.test(it.str))) continue;
+        const tx = pdfjsLib.Util.transform(vp.transform, it.transform);
+        const angle = Math.atan2(tx[1], tx[0]);
+        const fh = Math.hypot(tx[2], tx[3]) || 14;
+        const w = Math.max((it.width || 60) * vp.scale, 50) + 16;
+        if (!edits[p]) edits[p] = [];
+        edits[p].push({ type: 'whiteout', x: tx[4], y: tx[5], w, h: fh * 1.4, angle });
+        count++;
+      }
+    }
+    await renderPage(currentPage);
+    alert(count ? `${count} watermark items par whiteout lag gaya.` : 'Text-layer watermark nahi mila — Whiteout Drag se dhak lein.');
+  };
 
   document.getElementById('undoBtn').onclick = () => {
-    if (annotations[currentPage]?.length) {
-      if (!redoStack[currentPage]) redoStack[currentPage] = [];
-      redoStack[currentPage].push(annotations[currentPage].pop());
+    if (edits[currentPage]?.length) {
+      if (!redoMap[currentPage]) redoMap[currentPage] = [];
+      redoMap[currentPage].push(edits[currentPage].pop());
       renderPage(currentPage);
     }
   };
   document.getElementById('redoBtn').onclick = () => {
-    if (redoStack[currentPage]?.length) {
-      annotations[currentPage].push(redoStack[currentPage].pop());
+    if (redoMap[currentPage]?.length) {
+      edits[currentPage].push(redoMap[currentPage].pop());
       renderPage(currentPage);
     }
   };
+  document.getElementById('prevBtn').onclick = () => { if (currentPage > 1) { closePop(); renderPage(--currentPage); } };
+  document.getElementById('nextBtn').onclick = () => { if (currentPage < totalPages) { closePop(); renderPage(++currentPage); } };
 
-  document.getElementById('rotateBtn').onclick = async () => {
+  document.getElementById('saveBtn').onclick = async () => {
     if (!pdfBytes) return;
-    const doc = await PDFLib.PDFDocument.load(cloneBytes(pdfBytes));
-    const page = doc.getPage(currentPage - 1);
-    page.setRotation(PDFLib.degrees((page.getRotation().angle + 90) % 360));
-    pdfBytes = (await doc.save()).buffer;
-    annotations = {}; redoStack = {};
-    await loadPDF(currentPage);
-  };
-
-  document.getElementById('prevPage').onclick = () => { if (currentPage > 1) { hidePopover(); renderPage(--currentPage); } };
-  document.getElementById('nextPage').onclick = () => { if (currentPage < totalPages) { hidePopover(); renderPage(++currentPage); } };
-
-  // Pages drawer
-  const pagesDrawer = document.getElementById('pagesDrawer');
-  document.getElementById('openPagesBtn').onclick = async () => {
-    pagesDrawer.classList.add('open');
-    const list = document.getElementById('pagesList');
-    list.innerHTML = '';
-    for (let p = 1; p <= totalPages; p++) {
-      const pg = await pdfDocJS.getPage(p);
-      const vp = pg.getViewport({ scale: 0.25 });
-      const card = document.createElement('div');
-      card.className = 'thumb-card' + (p === currentPage ? ' active' : '');
-      const tc = document.createElement('canvas');
-      tc.width = vp.width; tc.height = vp.height;
-      await pg.render({ canvasContext: tc.getContext('2d'), viewport: vp }).promise;
-      tc.onclick = () => { currentPage = p; pagesDrawer.classList.remove('open'); renderPage(currentPage); };
-      card.appendChild(tc);
-      list.appendChild(card);
-    }
-  };
-  document.getElementById('closePagesBtn').onclick = () => pagesDrawer.classList.remove('open');
-
-  document.getElementById('downloadBtn').onclick = async () => {
-    if (!pdfBytes) return;
-    const btn = document.getElementById('downloadBtn');
-    const oldText = btn.textContent;
+    const btn = document.getElementById('saveBtn');
     btn.disabled = true; btn.textContent = 'Saving...';
     try {
-      const doc = await PDFLib.PDFDocument.load(cloneBytes(pdfBytes));
-      const pages = doc.getPages();
-      const jsDoc = await pdfjsLib.getDocument({ data: cloneBytes(pdfBytes) }).promise;
+      const outDoc = await PDFLib.PDFDocument.load(clone(pdfBytes));
+      const pages = outDoc.getPages();
+      const jsLoad = await pdfjsLib.getDocument({ data: clone(pdfBytes) }).promise;
 
       for (let p = 1; p <= totalPages; p++) {
-        const items = annotations[p] || [];
-        if (!items.length) continue;
-        const page = pages[p - 1];
-        const { width, height } = page.getSize();
-        const jsPage = await jsDoc.getPage(p);
-        const vp = jsPage.getViewport({ scale: 1.5 });
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = vp.width; tempCanvas.height = vp.height;
-        const tctx = tempCanvas.getContext('2d');
-        await jsPage.render({ canvasContext: tctx, viewport: vp }).promise;
-        for (const item of items) {
-          if (item.type === 'whiteout') { tctx.fillStyle = '#ffffff'; tctx.fillRect(item.x, item.y, item.w, item.h); }
-          else if (item.type === 'highlight') { tctx.fillStyle = 'rgba(253, 224, 71, 0.45)'; tctx.fillRect(item.x, item.y, item.w, item.h); }
-          else if (item.type === 'addText') { tctx.font = `${item.size}px sans-serif`; tctx.fillStyle = item.color || '#000000'; tctx.fillText(item.text, item.x, item.y); }
+        const list = edits[p] || [];
+        if (!list.length) continue;
+        const pg = await jsLoad.getPage(p);
+        const vp = pg.getViewport({ scale: 1.5 });
+        const tc = document.createElement('canvas');
+        tc.width = vp.width; tc.height = vp.height;
+        const tctx = tc.getContext('2d');
+        await pg.render({ canvasContext: tctx, viewport: vp }).promise;
+
+        for (const it of list) {
+          tctx.save();
+          if (it.angle) {
+            tctx.translate(it.x, it.y);
+            tctx.rotate(it.angle);
+            if (it.type === 'whiteout') { tctx.fillStyle = '#fff'; tctx.fillRect(-4, -it.h * 0.85, it.w, it.h); }
+            else { tctx.font = `${it.size}px sans-serif`; tctx.fillStyle = it.color || '#000'; tctx.fillText(it.text, 0, 0); }
+          } else {
+            if (it.type === 'whiteout') { tctx.fillStyle = '#fff'; tctx.fillRect(it.x, it.y, it.w, it.h); }
+            else { tctx.font = `${it.size}px sans-serif`; tctx.fillStyle = it.color || '#000'; tctx.fillText(it.text, it.x, it.y); }
+          }
+          tctx.restore();
         }
-        const pngBytes = await new Promise(res => tempCanvas.toBlob(b => b.arrayBuffer().then(res), 'image/png'));
-        const pngImg = await doc.embedPng(pngBytes);
-        page.drawImage(pngImg, { x: 0, y: 0, width, height });
+        const png = await new Promise(res => tc.toBlob(b => b.arrayBuffer().then(res), 'image/png'));
+        const img = await outDoc.embedPng(png);
+        const { width, height } = pages[p - 1].getSize();
+        pages[p - 1].drawImage(img, { x: 0, y: 0, width, height });
       }
-      const bytes = await doc.save();
+      const bytes = await outDoc.save();
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       const a = document.createElement('a');
-      a.href = url; a.download = 'edited-pdf.pdf'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      a.href = url; a.download = 'edited-ebook.pdf'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
     } finally {
-      btn.disabled = false; btn.textContent = oldText;
+      btn.disabled = false; btn.textContent = 'Download Edited PDF (Free)';
     }
   };
 </script>
